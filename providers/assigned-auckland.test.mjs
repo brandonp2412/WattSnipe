@@ -320,6 +320,12 @@ test("Plus campaign page keeps bill-based price match conditional and fails clos
     parsePlusCampaign(text),
     /conditional promise to match or beat your current price/,
   );
+  assert.match(
+    parsePlusCampaign(
+      text.replace(/request a quote/i, "Request a quote \u00a0 "),
+    ),
+    /links to a quote request/,
+  );
   assert.throws(
     () => parsePlusCampaign(text + " Rate $2.50/day and 20c/kWh."),
     /numeric prices/,

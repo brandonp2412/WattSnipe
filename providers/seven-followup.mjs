@@ -22,7 +22,7 @@ const go = async (page, url) => {
 export const plusCampaignURL = "https://communitypower.co.nz/trackpower/";
 
 export function parsePlusCampaign(text) {
-  const t = text.replace(/\u00a0/g, " ");
+  const t = text.replace(/\s+/g, " ");
   if (
     !/Pay the same you pay now \(or less\)/i.test(t) ||
     !/Request a quote to find out how much your donation would be/i.test(t) ||
