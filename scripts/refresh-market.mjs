@@ -6,7 +6,11 @@ import {
   livePowershopJoin,
   powershopJoinSource,
 } from "../providers/powershop-join.mjs";
-import { liveContact, contactSource } from "../providers/contact.mjs";
+import {
+  liveContact,
+  liveContactDirect,
+  contactSource,
+} from "../providers/contact.mjs";
 import {
   liveToastRates,
   liveToastRegionalTariffs,
@@ -398,12 +402,23 @@ try {
   }
 
   try {
-    const offers = await liveContact(browser, household, now);
+    let offers,
+      via = "direct API";
+    try {
+      offers = await liveContactDirect(household, now);
+    } catch (directError) {
+      offers = await liveContact(browser, household, now);
+      via =
+        "browser journey after direct API failed: " +
+        String(directError.message).split("\n")[0];
+    }
     direct.Catalogues.push(offers);
     console.log(
       "Contact: " +
         offers.ConditionalRates.length +
-        " exact-ICP price previews refreshed",
+        " exact-ICP price previews refreshed (" +
+        via +
+        ")",
     );
   } catch (e) {
     console.error(
