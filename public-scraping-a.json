@@ -127,7 +127,7 @@
       "power_compare_reference_status": {
         "source": "https://www.powercompare.co.nz/plan/pulse-energy-freedom-standard?media=print",
         "status": "temporarily_unavailable",
-        "reason": "Patchright could not read the expected estimated-price disclosure on Power Compare (HTTP 200; page title=blank). This refresh omits the secondary reference."
+        "reason": "Patchright could not read the expected estimated-price disclosure on Power Compare (HTTP 200; page title=Pulse Energy Freedom Standard User Plan | Power Compare). This refresh omits the secondary reference."
       },
       "power_shift_address_quote": {
         "source": "https://pulseenergy.co.nz/power-shift-rates/",
@@ -147,7 +147,7 @@
         "data_basis": "Selectra says its Energy Core database records retailer-published rates for each network; this is a third-party comparable rate reference, not a Pulse quote.",
         "tax_basis": "GST-inclusive per Selectra Auckland comparator",
         "network": "Vector Auckland",
-        "captured_at": "2026-12-08T22:17:49.172Z",
+        "captured_at": "2026-12-26T01:38:14.179Z",
         "page_last_updated": "2026-12-03T00:00:00+00:00",
         "typical_annual_price_nzd": 3326,
         "typical_annual_usage_kwh": 7000
@@ -166,7 +166,7 @@
         "data_basis": "Third-party comparison citing the Electricity Authority Billy result for an Auckland (Vector) address, GST included, 18 Oct 2026; not a Pulse quote or a retailer tariff effective date.",
         "tax_basis": "GST-inclusive per KiwiSwitch citation to Billy",
         "network": "Vector Auckland",
-        "captured_at": "2026-12-08T22:17:49.172Z",
+        "captured_at": "2026-12-26T01:38:14.181Z",
         "billy_checked_date": "18 Oct 2026",
         "typical_annual_usage_kwh": 8000
       }
@@ -182,7 +182,7 @@
       "data_basis": "Selectra says its Energy Core database records retailer-published rates for each network; this is a third-party comparable rate reference, not a Pulse quote.",
       "tax_basis": "GST-inclusive per Selectra Auckland comparator",
       "network": "Vector Auckland",
-      "captured_at": "2026-12-08T22:17:49.172Z",
+      "captured_at": "2026-12-26T01:38:14.179Z",
       "page_last_updated": "2026-12-03T00:00:00+00:00",
       "typical_annual_price_nzd": 3326,
       "typical_annual_usage_kwh": 7000
@@ -201,14 +201,14 @@
       "data_basis": "Third-party comparison citing the Electricity Authority Billy result for an Auckland (Vector) address, GST included, 18 Oct 2026; not a Pulse quote or a retailer tariff effective date.",
       "tax_basis": "GST-inclusive per KiwiSwitch citation to Billy",
       "network": "Vector Auckland",
-      "captured_at": "2026-12-08T22:17:49.172Z",
+      "captured_at": "2026-12-26T01:38:14.181Z",
       "billy_checked_date": "18 Oct 2026",
       "typical_annual_usage_kwh": 8000
     },
     "power_compare_reference_status": {
       "source": "https://www.powercompare.co.nz/plan/pulse-energy-freedom-standard?media=print",
       "status": "temporarily_unavailable",
-      "reason": "Patchright could not read the expected estimated-price disclosure on Power Compare (HTTP 200; page title=blank). This refresh omits the secondary reference."
+      "reason": "Patchright could not read the expected estimated-price disclosure on Power Compare (HTTP 200; page title=Pulse Energy Freedom Standard User Plan | Power Compare). This refresh omits the secondary reference."
     },
     "price_promise_schedule": {
       "source": "https://www.pulseenergy.co.nz/assets/pulse-energy/terms-and-conditions/2026/Pulse-Energy-Terms-and-Conditions-Price-Promise-Product-Schedule-260301-v2.pdf",
@@ -450,7 +450,7 @@
       "power_compare_page_status": {
         "source": "https://www.powercompare.co.nz/plan/pulse-energy-freedom-standard?media=print",
         "status": "temporarily_unavailable",
-        "reason": "Patchright could not read the expected estimated-price disclosure on Power Compare (HTTP 200; page title=blank). This refresh omits the secondary reference."
+        "reason": "Patchright could not read the expected estimated-price disclosure on Power Compare (HTTP 200; page title=Pulse Energy Freedom Standard User Plan | Power Compare). This refresh omits the secondary reference."
       },
       "our_rates_page": "Official Our Rates page requests name, phone and email for a staff comparison; numeric rates are not displayed before contact.",
       "price_info_page": "OpenJev read the official account price page. It states there are no changes to current electricity rates and that its October 2026 rates apply to natural gas only; prices exclude GST and an account number is required. No numeric household electricity rates are exposed.",
@@ -471,7 +471,7 @@
     "third_party_bill_benchmark": {
       "source": "https://rategate.nz/power/stats/",
       "publisher": "RateGate",
-      "page_updated": "9 DEC 2026",
+      "page_updated": "22 DEC 2026",
       "region": "Auckland",
       "benchmark_usage_kwh": 600,
       "benchmark_days": 30.4,
@@ -484,7 +484,7 @@
           "monthly_nzd_for_600kwh": 275
         }
       ],
-      "captured_at": "2026-12-08T22:18:43.504Z"
+      "captured_at": "2026-12-26T01:39:10.783Z"
     }
   },
   "Adonis Energy": {
@@ -1155,7 +1155,7 @@
     "export_customer_share_percent": 90,
     "export_fee_source": "https://www.powerhubgroup.com/powerhub-plans",
     "monthly_charge_terms": "Four things. The wholesale spot price for the electricity you used, at the times you used it. A PowerHub service fee of 2.3 cents per kWh. Network, metering and Electricity Authority levy charges, passed through at exactly what we are invoiced with no margin added. And $5.75 a month for billing. That is the entire list. The PowerHub charges above include GST.\n\nWhat is the 2.3 cents a kWh for?",
-    "fee_schedule_complete_statement": "No charges from PowerHub. The fee schedule on our Plans page is the complete list of what we charge, including the one-off costs of joining - if a charge is not on it, we do not levy it.\n\nOne thing on that page is not ours. When your payment is processed, our payment provider charges a fee: $0.90 for a direct debit from a bank account, 1.95% (minimum $0.90) on a card, and $9.90 if a payment fails. They are on the schedule so you can see them, but they are the provider's charge and we add nothing to them.\n\nWhat happens when wholesale prices spike?\nCould I pay more in a given month than I would have with my old retailer?\nWhy does the battery matter so much?\nWho owns the battery?\nWhat if regulations or market rules change?\nWhich battery do you use?\nWhy does the EECA listing matter?\nWhat does the battery cost, and what if it breaks?\nDo I need solar as well?\nWhat does solar cost?\nIs this better than a diesel generator?\nCan a diesel generator work alongside the PowerHub battery?\nWhat is the membership fee?\nWhy is there a membership fee at all?\nCan I leave?\nDo I get the membership fee back if I leave early?\nWhat happens if I move house?\nI am a residential customer. How does this work for me?\nI run a small or medium business. How does this work for me?\nYou are a new retailer. What happens if something goes wrong?\nHow do I switch, and how long does it take?\nWhat do you need from me?\nSee what this would cost you\n\nThese are our published numbers. What matters is what they do to your bill.\n\nSend us a recent power bill and we will price that same usage against the actual half-hourly market, so you see the difference on your own consumption rather than an average. It is free, it takes a couple of days, and it commits you to nothing.\n\nIf it stacks up, choosing your term and seeing your first invoice is the step after that.\n\nGet a free bill analysis\nSee membership terms\nReady for more reliable energy?\nCONTACT OUR TEAM\n\nHEAD OFFICE\n\nLevel 8, 139 Quay Street\nAuckland 1010, New Zealand\n\n0800 769 374\ninfo@powerhubgroup.com\n\nNAVIGATION\n\nPlans\n\nMore Services\n\nAbout\n\nFAQs\n\nApply Now\n\nNews\n\nWholesale risk\n\nIs wholesale cheaper?\n\nIn the media\n\nRefer a friend\n\nBill explainer\n\nFOLLOW US\n\nFacebook\n\nInstagram\n\nLinkedin\n\nYouTube\n\nTerms & Conditions\n\nBattery Subscription Agreement\n\nPrivacy Policy\n\nCustomer Care and Hardship Policy\n\n© 2026 PowerHub Limited\n\nHELP & CONSUMER INFORMATION\n\nSomething not right? Talk to us first on 0800 769 374. If we cannot resolve it, Utilities Disputes is free and independent: 0800 22 33 40.\n\nPower cut or lines fault? Call your lines company, 24/7 - numbers at powerhubgroup.com/faults.\n\nMedically dependent on electricity? Tell us today on 0800 769 374.\n\nStruggling to pay? Talk to us before the due date.\n\nCompare plans free at billy.govt.nz.\n\nFull help & consumer information",
+    "fee_schedule_complete_statement": "No charges from PowerHub. The fee schedule on our Plans page is the complete list of what we charge, including the one-off costs of joining - if a charge is not on it, we do not levy it.\n\nOne thing on that page is not ours. When your payment is processed, our payment provider charges a fee: $0.90 for a direct debit from a bank account, 1.95% (minimum $0.90) on a card, and $9.90 if a payment fails. They are on the schedule so you can see them, but they are the provider's charge and we add nothing to them.\n\nWhat happens when wholesale prices spike?\nCould I pay more in a given month than I would have with my old retailer?\nWhy does the battery matter so much?\nWho owns the battery?\nWhat if regulations or market rules change?\nWhich battery do you use?\nWhy does the EECA listing matter?\nWhat does the battery cost, and what if it breaks?\nDo I need solar as well?\nWhat does solar cost?\nIs this better than a diesel generator?\nCan a diesel generator work alongside the PowerHub battery?\nWhat is the membership fee?\nWhy is there a membership fee at all?\nCan I leave?\nDo I get the membership fee back if I leave early?\nWhat happens if I move house?\nI am a residential customer. How does this work for me?\nI run a small or medium business. How does this work for me?\nYou are a new retailer. What happens if something goes wrong?\nHow do I switch, and how long does it take?\nWhat do you need from me?\nCan my school, club or business earn from introducing people to PowerHub?\nSee what this would cost you\n\nThese are our published numbers. What matters is what they do to your bill.\n\nSend us a recent power bill and we will price that same usage against the actual half-hourly market, so you see the difference on your own consumption rather than an average. It is free, it takes a couple of days, and it commits you to nothing.\n\nIf it stacks up, choosing your term and seeing your first invoice is the step after that.\n\nGet a free bill analysis\nSee membership terms\nReady for more reliable energy?\nCONTACT OUR TEAM\n\nHEAD OFFICE\n\nLevel 8, 139 Quay Street\nAuckland 1010, New Zealand\n\n0800 769 374\ninfo@powerhubgroup.com\n\nNAVIGATION\n\nPlans\n\nMore Services\n\nAbout\n\nFAQs\n\nApply Now\n\nNews\n\nWholesale risk\n\nIs wholesale cheaper?\n\nIn the media\n\nRefer a friend\n\nBill explainer\n\nPartnerships\n\nFOLLOW US\n\nFacebook\n\nInstagram\n\nLinkedin\n\nYouTube\n\nTerms & Conditions\n\nBattery Subscription Agreement\n\nPrivacy Policy\n\nCustomer Care and Hardship Policy\n\n© 2026 PowerHub Limited\n\nHELP & CONSUMER INFORMATION\n\nSomething not right? Talk to us first on 0800 769 374. If we cannot resolve it, Utilities Disputes is free and independent: 0800 22 33 40.\n\nPower cut or lines fault? Call your lines company, 24/7 - numbers at powerhubgroup.com/faults.\n\nMedically dependent on electricity? Tell us today on 0800 769 374.\n\nStruggling to pay? Talk to us before the due date.\n\nCompare plans free at billy.govt.nz.\n\nFull help & consumer information",
     "pricing_gaps": [
       "Vector’s official schedule supplies the configured GXP monthly price and invoice formula, but not PowerHub’s GXP percentage share; that share is based on PowerHub’s historic ICP submissions and cannot be assigned to this household from the public schedule. The configured MEP’s New Zealand support page directs billing questions to the retailer and publishes no lease amount; PowerHub only says its meter charge is passed through at cost. The Ecosmart metering amount is a proxy only, not PowerHub’s actual MEP charge."
     ],
@@ -1183,7 +1183,7 @@
       "https://www.vector.co.nz/our-services/electricity/electricity-pricing",
       "https://media.vector.co.nz/production/documents/electricitypricescheduleseffectivefrom1april2026.pdf"
     ],
-    "live_validation": "Live public AE Power Plan: AE-1 from $10500 plus installation $2000 is the published access prerequisite; the plan fee is $20.00/month. Its official Product page lists 16 kWh battery configurations with 6, 8 and 10 kW inverters; all three hardware prices and the $2000 installation fee are captured separately. Its Power Plan page says the plan is optional and customers may keep their existing retailer, while its FAQ says a customer must switch to Aotea during setup; the public eligibility claims conflict. Vector Electricity — Northern Network Northland & Upper North Island, category WRHSC: $1.9220/day, peak $0.1047/kWh, off-peak $0.0000/kWh ex GST, effective 1 April 2026; official Vector loss factor 1.0659. Aotea's API billing formula states wholesale GXP price plus network import rate; its treatment of loss adjustments is not stated. Current Auckland Vector residential rates, GST-inclusive derived at 15% from the 1 April 2026 ex-GST schedule: ARHLU 1.035/day; peak 0.17400/kWh; off-peak 0.05359/kWh; ARHLC 1.035/day; peak 0.17296/kWh; off-peak 0.05255/kWh; ARHLD 1.035/day; peak 0.16560/kWh; off-peak 0.04519/kWh; ARHSU 2.210/day; peak 0.12040/kWh; off-peak 0.00000/kWh; ARHSC 2.187/day; peak 0.12040/kWh; off-peak 0.00000/kWh; ARHSD 2.026/day; peak 0.12040/kWh; off-peak 0.00000/kWh. Pricing policy lists metering $0.29/day and levy $0.0015/kWh; their effective date and GST basis are not stated. Public API docs expose billing formulas for account-key-authorized batteries, not an anonymous tariff catalogue: the billing-period formula includes wholesale GXP price, EDB network rates and EA levy; GST is added to imports and exports are GST-free. The API also says per-period market/network prices are before GST and levy; no account or battery access was used.",
+    "live_validation": "Live public AE Power Plan: AE-1 from $10500 plus installation $2000 is the published access prerequisite; the plan fee is $20.00/month. Its official Product page lists 16 kWh battery configurations with 6, 10, 15 kW inverters; every hardware price and the $2000 installation fee are captured separately. Its Power Plan page says the plan is optional and customers may keep their existing retailer, while its FAQ says a customer must switch to Aotea during setup; the public eligibility claims conflict. Vector Electricity — Northern Network Northland & Upper North Island, category WRHSC: $1.9220/day, peak $0.1047/kWh, off-peak $0.0000/kWh ex GST, effective 1 April 2026; official Vector loss factor 1.0659. Aotea's API billing formula states wholesale GXP price plus network import rate; its treatment of loss adjustments is not stated. Current Auckland Vector residential rates, GST-inclusive derived at 15% from the 1 April 2026 ex-GST schedule: ARHLU 1.035/day; peak 0.17400/kWh; off-peak 0.05359/kWh; ARHLC 1.035/day; peak 0.17296/kWh; off-peak 0.05255/kWh; ARHLD 1.035/day; peak 0.16560/kWh; off-peak 0.04519/kWh; ARHSU 2.210/day; peak 0.12040/kWh; off-peak 0.00000/kWh; ARHSC 2.187/day; peak 0.12040/kWh; off-peak 0.00000/kWh; ARHSD 2.026/day; peak 0.12040/kWh; off-peak 0.00000/kWh. Pricing policy lists metering $0.29/day and levy $0.0015/kWh; their effective date and GST basis are not stated. Public API docs expose billing formulas for account-key-authorized batteries, not an anonymous tariff catalogue: the billing-period formula includes wholesale GXP price, EDB network rates and EA levy; GST is added to imports and exports are GST-free. The API also says per-period market/network prices are before GST and levy; no account or battery access was used.",
     "adapter": "providers/assigned-public-a.mjs",
     "fees": [
       {
@@ -1222,17 +1222,18 @@
         },
         {
           "battery_capacity_kwh": 16,
-          "inverter_capacity_kw": 8,
-          "price_nzd": 11500
+          "inverter_capacity_kw": 10,
+          "price_nzd": 12000
         },
         {
           "battery_capacity_kwh": 16,
-          "inverter_capacity_kw": 10,
-          "price_nzd": 12500
+          "inverter_capacity_kw": 15,
+          "price_nzd": 13500
         }
       ],
       "installation_nzd": 2000,
-      "installation_tax_basis": "Not stated on the public product page"
+      "installation_source": "https://www.aoteaenergy.com/faq",
+      "installation_tax_basis": "Not stated on the public FAQ page"
     },
     "eligibility": "AE-1 installation is the published prerequisite. The Power Plan page calls the $20/month plan optional and says customers may keep their existing retailer; the public FAQ says the customer must switch to Aotea and that setup includes a switch. Public eligibility claims conflict; no switch was initiated.",
     "billing_faq": {
@@ -1755,7 +1756,7 @@
     ],
     "live_validation": "Live configured-ICP C+nergy plan: $2.60/day; $0.21/kWh; GST-exclusive per C+nergy quote, plus its EA levy; public RPC returned one applicable residential plan. Effective date and separate levy are not returned.",
     "adapter": "providers/assigned-public-a.mjs",
-    "captured_at": "2026-12-08T22:18:31.302Z",
+    "captured_at": "2026-12-26T01:38:56.055Z",
     "rates": [
       {
         "Name": "Residential ICP pricing plan",
@@ -1802,7 +1803,7 @@
     ],
     "live_validation": "Live residential export offer: 17c/kWh year-round and 27c/kWh winter peak; a separate solar-package landing page advertises 14.37c/kWh export but no effective date, GST basis or associated import tariff; official fees page publishes 34 GST-inclusive conditional/event fees (no effective date displayed). FAQ states its EA levy is typically around $1.00/month for an average household, charged on grid imports but not exports; the versioned contract states quoted prices are GST-exclusive unless otherwise stated; exact ICP levy amount is unstated. FAQ states night import periods are 23:00–07:00 daily generally and 21:00–07:00 daily on Orion/Wellington. The alternate public homepage advertises peak/off-peak import options, but it and the public quote form publish no numeric import rates. The homepage says “NO exit fee”, while the fee schedule lists a $150 contract-breaking fee applicable for 24 months; public pages do not reconcile them. The quote form requests personal/contact and ICP details before any pricing is shown; no details were submitted.",
     "adapter": "providers/assigned-public-a.mjs",
-    "captured_at": "2026-12-08T22:18:41.620Z",
+    "captured_at": "2026-12-26T01:39:07.544Z",
     "export_rates": {
       "year_round_nzd_per_kwh": 0.17,
       "winter_peak_nzd_per_kwh": 0.27
@@ -2199,7 +2200,7 @@
     "third_party_bill_benchmark": {
       "source": "https://rategate.nz/power/stats/",
       "publisher": "RateGate",
-      "page_updated": "9 DEC 2026",
+      "page_updated": "22 DEC 2026",
       "region": "Auckland",
       "benchmark_usage_kwh": 600,
       "benchmark_days": 30.4,
@@ -2212,7 +2213,7 @@
           "monthly_nzd_for_600kwh": 238
         }
       ],
-      "captured_at": "2026-12-08T22:18:43.504Z"
+      "captured_at": "2026-12-26T01:39:10.783Z"
     }
   },
   "Telnet Energy": {
@@ -2231,9 +2232,9 @@
       "https://www.telnetnz.co.nz/en/energy-service-fees/",
       "https://www.telnetnz.co.nz/en/wp-json/wp/v2/search?search=pricing&per_page=100"
     ],
-    "live_validation": "Live first-party Telnet plan cards returned four Auckland/Vector residential examples: standard Anytime $2.66/day + 23.2c/kWh; standard Time of Use $2.95/day + 27.3c daytime / 13.3c night; low-user Anytime $1.71/day + 27.5c/kWh; low-user Time of Use $1.71/day + 32.9c daytime / 16.4c night (all ex GST). The “With GST” toggle showed the corresponding prices including 15% GST. Terms say plan export credits are the applicable cents/kWh plus GST if any; the public cards provide no numeric export rate. The cards show regional examples only. The address page gave no suggestions for the configured ICP. The plan page advertises cheaper weekends but publishes day/night rates labelled every day and no distinct weekend rate.",
+    "live_validation": "Live first-party Telnet plan cards returned four Auckland/Vector residential examples (ex GST): standard Everyday Anytime $2.66/day + 23.2c/kWh; standard Time of Use Saver $2.95/day + 27.3c daytime / 13.3c night; low-user Everyday Anytime $1.71/day + 27.5c/kWh; low-user Time of Use Saver $1.71/day + 32.9c daytime / 16.4c night. The “With GST” toggle showed the corresponding prices including 15% GST. Terms say plan export credits are the applicable cents/kWh plus GST if any; the public cards provide no numeric export rate. The cards show regional examples only. The address page gave no suggestions for the configured ICP. The plan page advertises cheaper weekends but publishes day/night rates labelled every day and no distinct weekend rate.",
     "adapter": "providers/assigned-public-a.mjs",
-    "captured_at": "2026-12-08T22:18:45.748Z",
+    "captured_at": "2026-12-26T01:39:13.150Z",
     "network": "Vector",
     "rates": [
       {
@@ -2261,9 +2262,11 @@
         "night_nzd_per_kwh_ex_gst": 0.133,
         "daytime_nzd_per_kwh_inc_gst": 0.314,
         "night_nzd_per_kwh_inc_gst": 0.153,
+        "daytime_start_hour": 7,
+        "daytime_end_hour": 22,
         "time_bands": {
-          "daytime": "Every day 07:00–21:00",
-          "night": "Every day 21:00–07:00"
+          "daytime": "Every day 07:00–22:00",
+          "night": "Every day 22:00–07:00"
         },
         "weekend_claim": "The page advertises cheaper weekend power. The published rates label both periods Every day and show no separate weekend price, so the comparison applies no extra weekend discount."
       },
@@ -2292,9 +2295,11 @@
         "night_nzd_per_kwh_ex_gst": 0.16399999999999998,
         "daytime_nzd_per_kwh_inc_gst": 0.37799999999999995,
         "night_nzd_per_kwh_inc_gst": 0.18899999999999997,
+        "daytime_start_hour": 7,
+        "daytime_end_hour": 22,
         "time_bands": {
-          "daytime": "Every day 07:00–21:00",
-          "night": "Every day 21:00–07:00"
+          "daytime": "Every day 07:00–22:00",
+          "night": "Every day 22:00–07:00"
         },
         "weekend_claim": "The page advertises cheaper weekend power. The published rates label both periods Every day and show no separate weekend price, so the comparison applies no extra weekend discount."
       }
@@ -2333,7 +2338,7 @@
       "address_quote": "Jev entered the address and found no exact match in the address suggestions. Patchright also found no suggestions for the configured property. Neither check submitted a Find plans or application step.",
       "public_frontend_api": "Page load called GET /api/account (HTTP 200); response contains account/session status and no plan prices. Numeric rates are rendered in first-party page plan cards, not that API.",
       "fee_documents": "Current linked Energy terms say credit-card payment surcharges apply without an amount, allow pass-through regulatory/network/meter-owner fees, and refer special service fees to a schedule not linked from the plan page. Telnet’s Consumer Care Policy says no residential conditional discounts or early termination fees.",
-      "weekend_schedule": "Marketing says Time of Use Saver is cheaper at night and weekends; the only numeric schedule lists daytime 07:00–21:00 and night 21:00–07:00 “every day”. No separate weekend unit rate was published, so the adapter does not infer one."
+      "weekend_schedule": "Marketing says Time of Use Saver is cheaper at night and weekends; the only numeric schedule lists daytime “Every day 07:00–22:00” and night “Every day 22:00–07:00”. No separate weekend unit rate was published, so the adapter does not infer one."
     }
   }
 }
