@@ -51,7 +51,7 @@ export async function livePulsePreview(page, { ICP }) {
         return false;
       }
     },
-    { timeout: 11000 },
+    { timeout: 25000 },
   );
   const [preview] = await Promise.all([
     response,
