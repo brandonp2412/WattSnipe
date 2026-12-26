@@ -103,7 +103,7 @@ func TestPowerComparePulseApproximateRatesReplayActualUsageAndSeparateWelcomeCre
 
 func TestTelnetPublishedVectorPlansReplayActualIntervalsAndUserClass(t *testing.T) {
 	root := t.TempDir()
-	fixture := `{"Telnet Energy":{"status":"scraped","network":"Vector","rates":[{"name":"Everyday Anytime","user_class":"standard","mode":"anytime","source":"https://energy.telnetnz.co.nz/","daily_nzd_per_day_inc_gst":3.06,"anytime_nzd_per_kwh_inc_gst":0.267},{"name":"Time of Use Saver","user_class":"standard","mode":"time_of_use","source":"https://energy.telnetnz.co.nz/","daily_nzd_per_day_inc_gst":3.39,"daytime_nzd_per_kwh_inc_gst":0.314,"night_nzd_per_kwh_inc_gst":0.153},{"name":"Everyday Anytime","user_class":"low_user","mode":"anytime","source":"https://energy.telnetnz.co.nz/","daily_nzd_per_day_inc_gst":1.97,"anytime_nzd_per_kwh_inc_gst":0.316},{"name":"Time of Use Saver","user_class":"low_user","mode":"time_of_use","source":"https://energy.telnetnz.co.nz/","daily_nzd_per_day_inc_gst":1.97,"daytime_nzd_per_kwh_inc_gst":0.378,"night_nzd_per_kwh_inc_gst":0.189}]}}`
+	fixture := `{"Telnet Energy":{"status":"scraped","network":"Vector","rates":[{"name":"Everyday Anytime","user_class":"standard","mode":"anytime","source":"https://energy.telnetnz.co.nz/","daily_nzd_per_day_inc_gst":3.06,"anytime_nzd_per_kwh_inc_gst":0.267},{"name":"Time of Use Saver","user_class":"standard","mode":"time_of_use","source":"https://energy.telnetnz.co.nz/","daily_nzd_per_day_inc_gst":3.39,"daytime_nzd_per_kwh_inc_gst":0.314,"night_nzd_per_kwh_inc_gst":0.153,"daytime_start_hour":7,"daytime_end_hour":22},{"name":"Everyday Anytime","user_class":"low_user","mode":"anytime","source":"https://energy.telnetnz.co.nz/","daily_nzd_per_day_inc_gst":1.97,"anytime_nzd_per_kwh_inc_gst":0.316},{"name":"Time of Use Saver","user_class":"low_user","mode":"time_of_use","source":"https://energy.telnetnz.co.nz/","daily_nzd_per_day_inc_gst":1.97,"daytime_nzd_per_kwh_inc_gst":0.378,"night_nzd_per_kwh_inc_gst":0.189,"daytime_start_hour":7,"daytime_end_hour":22}]}}`
 	if err := os.WriteFile(filepath.Join(root, "public-scraping-a.json"), []byte(fixture), 0600); err != nil {
 		t.Fatal(err)
 	}
@@ -119,7 +119,7 @@ func TestTelnetPublishedVectorPlansReplayActualIntervalsAndUserClass(t *testing.
 		t.Fatalf("standard plans=%+v err=%v", got, err)
 	}
 	wantAnytime := 31*3.06 + 1488*.267
-	wantTOU := 31*3.39 + 31*(28*.314+20*.153)
+	wantTOU := 31*3.39 + 31*(30*.314+18*.153)
 	if math.Abs(got[0].Monthly-wantAnytime) > 1e-8 || math.Abs(got[1].Monthly-wantTOU) > 1e-8 || got[0].Unconditional || got[1].Unconditional {
 		t.Fatalf("unexpected standard Telnet costs: got=%+v anytime=%.8f tou=%.8f", got, wantAnytime, wantTOU)
 	}

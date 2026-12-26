@@ -659,9 +659,9 @@ test("Power Compare Pulse card retains approximate numeric rates, default formul
 test("Telnet first-party Auckland rate cards capture every user class, daily charge, usage rate and live GST display", () => {
   const before = [
     "STANDARD USER Everyday Anytime Homes using more than 8,000 kWh a year Daily charge $2.66/day Anytime usage 23.2c/kWh",
-    "STANDARD USER Time of Use Saver Homes using more than 8,000 kWh a year smart meter required Daily charge $2.95/day Daytime Every day 07:00–21:00 27.3c/kWh Night Every day 21:00–07:00 13.3c/kWh Cheaper power at night and on weekends",
+    "STANDARD USER Time of Use Saver Homes using more than 8,000 kWh a year smart meter required Daily charge $2.95/day Daytime Every day 07:00–22:00 27.3c/kWh Night Every day 22:00–07:00 13.3c/kWh Cheaper power at night and on weekends",
     "LOW USER Everyday Anytime Smaller homes using under 8,000 kWh a year Daily charge $1.71/day Anytime usage 27.5c/kWh",
-    "LOW USER Time of Use Saver Smaller homes using under 8,000 kWh a year smart meter required Daily charge $1.71/day Daytime Every day 07:00–21:00 32.9c/kWh Night Every day 21:00–07:00 16.4c/kWh",
+    "LOW USER Time of Use Saver Smaller homes using under 8,000 kWh a year smart meter required Daily charge $1.71/day Daytime Every day 07:00–22:00 32.9c/kWh Night Every day 22:00–07:00 16.4c/kWh",
   ];
   const withGst = [
     before[0]
@@ -688,7 +688,16 @@ test("Telnet first-party Auckland rate cards capture every user class, daily cha
   assert.equal(parsed.plans[1].daytime_nzd_per_kwh_inc_gst, 0.314);
   assert.equal(parsed.plans[1].night_nzd_per_kwh_inc_gst, 0.153);
   assert.match(parsed.plans[1].weekend_claim, /no separate weekend price/);
+  assert.equal(parsed.plans[1].daytime_start_hour, 7);
+  assert.equal(parsed.plans[1].daytime_end_hour, 22);
   assert.equal(parsed.plans[3].user_class, "low_user");
+  assert.throws(() =>
+    parseTelnetPublicPricing(
+      before.map((x) => x.replace("22:00–07:00", "23:00–07:00")),
+      withGst,
+      info,
+    ),
+  );
   const terms =
     "We will charge you for energy supply and any other services we provide to you at the rates set out in our pricing plans. Additional surcharges apply for payments made by credit card. We will purchase electricity supplied by you at the rates per kWh plus GST (if any) that are applicable to your pricing plan by way of credit on your account.";
   const captured = captureTelnetPublicPricing(
@@ -700,7 +709,7 @@ test("Telnet first-party Auckland rate cards capture every user class, daily cha
   );
   assert.equal(captured.Status, "scraped");
   assert.equal(captured.rates.length, 4);
-  assert.equal(captured.rates[1].time_bands.night, "Every day 21:00–07:00");
+  assert.equal(captured.rates[1].time_bands.night, "Every day 22:00–07:00");
   assert.match(captured.pricing_gaps[0], /Auckland\/Vector examples/);
   assert.equal(captured.export_rate.amount_nzd_per_kwh, null);
   assert.match(captured.export_rate.tax_treatment, /plus GST/);
@@ -1159,24 +1168,25 @@ test("Aotea public API docs distinguish authenticated battery prices from a publ
 
 test("Aotea product parser captures every advertised hardware price and installation scope", () => {
   const text =
-    "AE-1 • 16 KWH $10,500 6 kW Hybrid Inverter AE-1 • 16 KWH $11,500 8 kW Hybrid Inverter AE-1 • 16 KWH $12,500 10kW Hybrid Inverter STANDARD INSTALLATION $2,000* Includes labour, wiring, mounting, commissioning, and full electrical compliance.";
-  const result = parseAoteaHardwareOptions(text);
+    "AE-1 • 16 KWH\n\n$10,500\n\n6 kW Hybrid Inverter  \n\nRuns daily essentials. SINGLE-PHASE AE-1 • 16 KWH $12,000 10kW Hybrid Inverter THREE-PHASE AE-1 • 16 KWH $13,500 15 kW Hybrid Inverter";
+  const faq =
+    "What's included in your $2,000 install fee? Labour, wiring, mounting, commissioning, and full electrical compliance – including your Certificate of Compliance.";
+  const result = parseAoteaHardwareOptions(text, faq);
   assert.deepEqual(result.options, [
     { battery_capacity_kwh: 16, inverter_capacity_kw: 6, price_nzd: 10500 },
-    { battery_capacity_kwh: 16, inverter_capacity_kw: 8, price_nzd: 11500 },
-    { battery_capacity_kwh: 16, inverter_capacity_kw: 10, price_nzd: 12500 },
+    { battery_capacity_kwh: 16, inverter_capacity_kw: 10, price_nzd: 12000 },
+    { battery_capacity_kwh: 16, inverter_capacity_kw: 15, price_nzd: 13500 },
   ]);
   assert.equal(result.installation_nzd, 2000);
   assert.equal(
-    result.installation_tax_basis,
-    "Not stated on the public product page",
+    result.installation_source,
+    assignedPublicSources["Aotea Energy"][4],
   );
   assert.equal(result.source, assignedPublicSources["Aotea Energy"][6]);
-  assert.equal(
-    parseAoteaHardwareOptions(text.replace("$2,000*", "$1,500*"))
-      .installation_nzd,
-    1500,
+  assert.throws(() =>
+    parseAoteaHardwareOptions(text.replace("$12,000", "POA"), faq),
   );
+  assert.throws(() => parseAoteaHardwareOptions(text, ""));
 });
 
 test("Vector public schedule normalizes Auckland and Northern GXP transmission rates and allocation formula", () => {

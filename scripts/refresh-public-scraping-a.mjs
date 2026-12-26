@@ -125,6 +125,30 @@ const pageLinks = async (page) =>
         .filter((x) => x.href.startsWith("https://")),
     );
 
+// Pulse's help centre pages sit behind a bot check; its public article API does not.
+const helpArticle = async (page, url) => {
+  const u = new URL(url),
+    id = u.pathname.match(/\/articles\/(\d+)/)?.[1];
+  const r = await page.request.get(
+    `${u.origin}/api/v2/help_center/en-us/articles/${id}.json`,
+    { timeout: 25000 },
+  );
+  if (!r.ok()) {
+    throw Error("Pulse help article unavailable: " + r.status() + " " + url);
+  }
+  const { article } = await r.json();
+  return page.evaluate(
+    ([title, body]) =>
+      title +
+      "\n" +
+      new DOMParser().parseFromString(
+        body.replace(/<[^>]+>/g, " "),
+        "text/html",
+      ).body.textContent,
+    [article.title, article.body],
+  );
+};
+
 // Raw order keeps table rows together; Telnet's policy parser reads the default.
 const extractPdf = async (bytes, mode = "raw-text") => {
   const p = spawnSync(
@@ -176,7 +200,7 @@ try {
         page,
         assignedPublicSources["Pulse Energy Alliance"][9],
       );
-      const rateHelp = await pageText(
+      const rateHelp = await helpArticle(
         page,
         assignedPublicSources["Pulse Energy Alliance"][10],
       );
@@ -206,11 +230,11 @@ try {
         page,
         assignedPublicSources["Pulse Energy Alliance"][20],
       );
-      const septemberRateNoticeText = await pageText(
+      const septemberRateNoticeText = await helpArticle(
         page,
         assignedPublicSources["Pulse Energy Alliance"][21],
       );
-      const eligibilityHelp = await pageText(
+      const eligibilityHelp = await helpArticle(
         page,
         assignedPublicSources["Pulse Energy Alliance"][16],
       );
@@ -264,7 +288,7 @@ try {
         page,
         assignedPublicSources["Pulse Energy Alliance"][18],
       );
-      const electricityChangeNotice = await pageText(
+      const electricityChangeNotice = await helpArticle(
         page,
         assignedPublicSources["Pulse Energy Alliance"][19],
       );
@@ -819,19 +843,13 @@ try {
       c.faqText,
       c.apiDocs,
     );
-    const hardware = parseAoteaHardwareOptions(c.productText),
+    const hardware = parseAoteaHardwareOptions(c.productText, c.faqText),
       planInstallation = captured.fees.find((x) =>
         x.Label.startsWith("Advertised installation"),
-      )?.Amount,
-      faqInstallation = Number(
-        c.faqText
-          .match(/What's included in your \$([\d,]+) install fee\?/i)?.[1]
-          ?.replaceAll(",", ""),
-      );
+      )?.Amount;
     if (
       !Number.isFinite(planInstallation) ||
-      hardware.installation_nzd !== planInstallation ||
-      hardware.installation_nzd !== faqInstallation
+      hardware.installation_nzd !== planInstallation
     ) {
       throw Error(
         "Aotea standard installation prices conflict across live official pages",
@@ -873,7 +891,7 @@ try {
     result["Aotea Energy"] = publicScrapingEntry(
       "Aotea Energy",
       captured,
-      `Live public AE Power Plan: AE-1 from $${captured.fees.find((x) => x.Label === "Minimum battery").Amount.toFixed(0)} plus installation $${captured.fees.find((x) => x.Label.startsWith("Advertised installation")).Amount.toFixed(0)} is the published access prerequisite; the plan fee is $${captured.fees.find((x) => x.Label === "Power plan").Amount.toFixed(2)}/month. Its official Product page lists 16 kWh battery configurations with 6, 8 and 10 kW inverters; all three hardware prices and the $${hardware.installation_nzd.toFixed(0)} installation fee are captured separately. Its Power Plan page says the plan is optional and customers may keep their existing retailer, while its FAQ says a customer must switch to Aotea during setup; the public eligibility claims conflict. ${configuredRateText} Current Auckland Vector residential rates, GST-inclusive derived at 15% from the 1 April 2026 ex-GST schedule: ${regionalRates}. Pricing policy lists metering $${policyFees[0].Amount.toFixed(2)}/day and levy $${policyFees[1].Amount.toFixed(4)}/kWh; their effective date and GST basis are not stated. Public API docs expose billing formulas for account-key-authorized batteries, not an anonymous tariff catalogue: the billing-period formula includes wholesale GXP price, EDB network rates and EA levy; GST is added to imports and exports are GST-free. The API also says per-period market/network prices are before GST and levy; no account or battery access was used.`,
+      `Live public AE Power Plan: AE-1 from $${captured.fees.find((x) => x.Label === "Minimum battery").Amount.toFixed(0)} plus installation $${captured.fees.find((x) => x.Label.startsWith("Advertised installation")).Amount.toFixed(0)} is the published access prerequisite; the plan fee is $${captured.fees.find((x) => x.Label === "Power plan").Amount.toFixed(2)}/month. Its official Product page lists 16 kWh battery configurations with ${hardware.options.map((x) => x.inverter_capacity_kw).join(", ")} kW inverters; every hardware price and the $${hardware.installation_nzd.toFixed(0)} installation fee are captured separately. Its Power Plan page says the plan is optional and customers may keep their existing retailer, while its FAQ says a customer must switch to Aotea during setup; the public eligibility claims conflict. ${configuredRateText} Current Auckland Vector residential rates, GST-inclusive derived at 15% from the 1 April 2026 ex-GST schedule: ${regionalRates}. Pricing policy lists metering $${policyFees[0].Amount.toFixed(2)}/day and levy $${policyFees[1].Amount.toFixed(4)}/kWh; their effective date and GST basis are not stated. Public API docs expose billing formulas for account-key-authorized batteries, not an anonymous tariff catalogue: the billing-period formula includes wholesale GXP price, EDB network rates and EA levy; GST is added to imports and exports are GST-free. The API also says per-period market/network prices are before GST and levy; no account or battery access was used.`,
       src,
       {
         fees: [...captured.fees, ...policyFees],
@@ -1213,7 +1231,17 @@ try {
     result["Telnet Energy"] = publicScrapingEntry(
       "Telnet Energy",
       captured,
-      "Live first-party Telnet plan cards returned four Auckland/Vector residential examples: standard Anytime $2.66/day + 23.2c/kWh; standard Time of Use $2.95/day + 27.3c daytime / 13.3c night; low-user Anytime $1.71/day + 27.5c/kWh; low-user Time of Use $1.71/day + 32.9c daytime / 16.4c night (all ex GST). The “With GST” toggle showed the corresponding prices including 15% GST. Terms say plan export credits are the applicable cents/kWh plus GST if any; the public cards provide no numeric export rate. The cards show regional examples only. The address page gave no suggestions for the configured ICP. The plan page advertises cheaper weekends but publishes day/night rates labelled every day and no distinct weekend rate.",
+      `Live first-party Telnet plan cards returned four Auckland/Vector residential examples (ex GST): ${captured.rates
+        .map(
+          (x) =>
+            `${x.user_class === "standard" ? "standard" : "low-user"} ${x.name} $${x.daily_nzd_per_day_ex_gst.toFixed(2)}/day + ` +
+            (x.mode === "anytime"
+              ? `${(x.anytime_nzd_per_kwh_ex_gst * 100).toFixed(1)}c/kWh`
+              : `${(x.daytime_nzd_per_kwh_ex_gst * 100).toFixed(1)}c daytime / ${(x.night_nzd_per_kwh_ex_gst * 100).toFixed(1)}c night`),
+        )
+        .join(
+          "; ",
+        )}. The “With GST” toggle showed the corresponding prices including 15% GST. Terms say plan export credits are the applicable cents/kWh plus GST if any; the public cards provide no numeric export rate. The cards show regional examples only. The address page gave no suggestions for the configured ICP. The plan page advertises cheaper weekends but publishes day/night rates labelled every day and no distinct weekend rate.`,
       rateSources["Telnet Energy"],
       {
         captured_at: new Date().toISOString(),
@@ -1238,8 +1266,7 @@ try {
             "Page load called GET /api/account (HTTP 200); response contains account/session status and no plan prices. Numeric rates are rendered in first-party page plan cards, not that API.",
           fee_documents:
             "Current linked Energy terms say credit-card payment surcharges apply without an amount, allow pass-through regulatory/network/meter-owner fees, and refer special service fees to a schedule not linked from the plan page. Telnet’s Consumer Care Policy says no residential conditional discounts or early termination fees.",
-          weekend_schedule:
-            "Marketing says Time of Use Saver is cheaper at night and weekends; the only numeric schedule lists daytime 07:00–21:00 and night 21:00–07:00 “every day”. No separate weekend unit rate was published, so the adapter does not infer one.",
+          weekend_schedule: `Marketing says Time of Use Saver is cheaper at night and weekends; the only numeric schedule lists daytime “${captured.rates[1].time_bands.daytime}” and night “${captured.rates[1].time_bands.night}”. No separate weekend unit rate was published, so the adapter does not infer one.`,
         },
       },
     );

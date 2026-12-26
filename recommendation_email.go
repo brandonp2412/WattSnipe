@@ -21,6 +21,7 @@ import (
 type automationPolicy struct {
 	NotificationChannel string `json:"notificationChannel"`
 	AllowSwitch         bool   `json:"allowSwitch"`
+	AllowQuoteRequests  bool   `json:"allowQuoteRequests"`
 	AllowCreditCheck    bool   `json:"allowCreditCheck"`
 	AllowDirectDebit    bool   `json:"allowDirectDebit"`
 	AllowPurchases      bool   `json:"allowPurchases"`

@@ -2011,6 +2011,28 @@ export function captureTelnet(
   };
 }
 
+// Read the published hours: Telnet moved the end of daytime from 21:00 to 22:00.
+export function telnetBands(text, label = "published") {
+  const day = text.match(
+      /Daytime\s+Every day\s+(\d{2}:00)\s*[–-]\s*(\d{2}:00)\s+([\d.]+)c\s*\/kWh/i,
+    ),
+    night = text.match(
+      /Night\s+Every day\s+(\d{2}:00)\s*[–-]\s*(\d{2}:00)\s+([\d.]+)c\s*\/kWh/i,
+    );
+  if (!day || !night) {
+    throw Error("Telnet public plan component missing: " + label + " bands");
+  }
+  if (day[1] !== night[2] || day[2] !== night[1] || !(day[1] < day[2])) {
+    throw Error("Telnet day and night bands do not cover the day");
+  }
+  return {
+    start: day[1],
+    end: day[2],
+    daytime: Number(day[3]) / 100,
+    night: Number(night[3]) / 100,
+  };
+}
+
 export function parseTelnetPublicPricing(exGstCards, gstCards, pageText) {
   if (
     !Array.isArray(exGstCards) ||
@@ -2108,33 +2130,20 @@ export function parseTelnetPublicPricing(exGstCards, gstCards, pageText) {
           "GST-inclusive anytime rate",
         ) / 100;
     } else {
-      plan.daytime_nzd_per_kwh_ex_gst =
-        money(
-          before,
-          /Daytime\s+Every day\s+07:00\s*[–-]\s*21:00\s+([\d.]+)c\s*\/kWh/i,
-          "ex-GST daytime rate",
-        ) / 100;
-      plan.night_nzd_per_kwh_ex_gst =
-        money(
-          before,
-          /Night\s+Every day\s+21:00\s*[–-]\s*07:00\s+([\d.]+)c\s*\/kWh/i,
-          "ex-GST night rate",
-        ) / 100;
-      plan.daytime_nzd_per_kwh_inc_gst =
-        money(
-          after,
-          /Daytime\s+Every day\s+07:00\s*[–-]\s*21:00\s+([\d.]+)c\s*\/kWh/i,
-          "GST-inclusive daytime rate",
-        ) / 100;
-      plan.night_nzd_per_kwh_inc_gst =
-        money(
-          after,
-          /Night\s+Every day\s+21:00\s*[–-]\s*07:00\s+([\d.]+)c\s*\/kWh/i,
-          "GST-inclusive night rate",
-        ) / 100;
+      const bandsEx = telnetBands(before, "ex-GST"),
+        bandsInc = telnetBands(after, "GST-inclusive");
+      if (bandsEx.start !== bandsInc.start || bandsEx.end !== bandsInc.end) {
+        throw Error("Telnet time bands differ between tax displays");
+      }
+      plan.daytime_nzd_per_kwh_ex_gst = bandsEx.daytime;
+      plan.night_nzd_per_kwh_ex_gst = bandsEx.night;
+      plan.daytime_nzd_per_kwh_inc_gst = bandsInc.daytime;
+      plan.night_nzd_per_kwh_inc_gst = bandsInc.night;
+      plan.daytime_start_hour = Number(bandsEx.start.slice(0, 2));
+      plan.daytime_end_hour = Number(bandsEx.end.slice(0, 2));
       plan.time_bands = {
-        daytime: "Every day 07:00–21:00",
-        night: "Every day 21:00–07:00",
+        daytime: `Every day ${bandsEx.start}–${bandsEx.end}`,
+        night: `Every day ${bandsEx.end}–${bandsEx.start}`,
       };
       plan.weekend_claim =
         "The page advertises cheaper weekend power. The published rates label both periods Every day and show no separate weekend price, so the comparison applies no extra weekend discount.";
@@ -2298,53 +2307,44 @@ export function captureAotea(
   };
 }
 
-export function parseAoteaHardwareOptions(productText) {
-  const text = String(productText ?? "")
-    .replace(/\u00a0/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .toLowerCase();
-  const options = [];
-
-  for (const inverterKw of [6, 8, 10]) {
-    const marker = `${inverterKw === 6 ? "6 kw" : inverterKw === 8 ? "8 kw" : "10kw"} hybrid inverter`;
-    const at = text.indexOf(marker);
-    if (at < 0) {
-      throw Error("Aotea published " + marker + " product card missing");
-    }
-    const start = text.lastIndexOf("ae-1 • 16 kwh", at);
-    if (start < 0) {
-      throw Error("Aotea battery model label missing before " + marker);
-    }
-    const segment = text.slice(start, at),
-      raw = segment.match(/\$\s*([\d, ]{4,})\s*$/)?.[1];
-    if (!raw) {
-      throw Error("Aotea published hardware price missing for " + marker);
-    }
-    const price = Number(raw.replace(/\D/g, ""));
-    if (!Number.isFinite(price) || price <= 0) {
-      throw Error("Aotea published hardware price invalid for " + marker);
-    }
-    options.push({
-      battery_capacity_kwh: 16,
-      inverter_capacity_kw: inverterKw,
-      price_nzd: price,
-    });
+export function parseAoteaHardwareOptions(productText, faqText) {
+  const flat = (x) =>
+    String(x ?? "")
+      .replace(/\s+/g, " ")
+      .trim();
+  const text = flat(productText),
+    faq = flat(faqText);
+  const amount = (raw) => Number(raw.replace(/\D/g, ""));
+  const options = [
+    ...text.matchAll(
+      /AE-1 • (\d+) kWh \$\s*([\d, ]{4,}?)\s*(\d+) ?kW hybrid inverter/gi,
+    ),
+  ].map((m) => ({
+    battery_capacity_kwh: Number(m[1]),
+    inverter_capacity_kw: Number(m[3]),
+    price_nzd: amount(m[2]),
+  }));
+  const listed = text.match(/\d+ ?kW hybrid inverter/gi)?.length ?? 0;
+  if (!options.length || options.length !== listed) {
+    throw Error("Aotea published hardware cards changed");
+  }
+  if (options.some((x) => !(x.price_nzd > 0))) {
+    throw Error("Aotea published hardware price invalid");
   }
 
-  const installation = text.match(
-    /Standard installation\s+\$\s*([\d, ]{4,})\s*\*/i,
+  const installation = faq.match(
+    /What's included in your \$([\d,]+) install fee\?/i,
   )?.[1];
   if (!installation) {
-    throw Error("Aotea standard installation price missing from product page");
+    throw Error("Aotea standard installation price missing from FAQ");
   }
-  const installationNzd = Number(installation.replace(/\D/g, ""));
-  if (!Number.isFinite(installationNzd) || installationNzd <= 0) {
+  const installationNzd = amount(installation);
+  if (!(installationNzd > 0)) {
     throw Error("Aotea standard installation price invalid");
   }
   if (
-    !/Includes labour, wiring, mounting, commissioning, and full electrical compliance|includes labour, wiring, mounting, commissioning, compliance certification, inspection and network fees/i.test(
-      text,
+    !/labour, wiring, mounting, commissioning, and full electrical compliance/i.test(
+      faq,
     )
   ) {
     throw Error("Aotea standard installation scope changed");
@@ -2353,7 +2353,8 @@ export function parseAoteaHardwareOptions(productText) {
     source: assignedPublicSources["Aotea Energy"][6],
     options,
     installation_nzd: installationNzd,
-    installation_tax_basis: "Not stated on the public product page",
+    installation_source: assignedPublicSources["Aotea Energy"][4],
+    installation_tax_basis: "Not stated on the public FAQ page",
   };
 }
 

@@ -373,12 +373,12 @@ export function capture(name, text, extra = {}) {
           ["Daily charge", /Daily charge\s+\$([\d.]+)\/day/i, "day"],
           [
             "Daytime usage",
-            /Daytime Every day\s+07:00\s*[–-]\s*21:00\s+([\d.]+)c\/kWh/i,
+            /Daytime Every day\s+\d{2}:00\s*[–-]\s*\d{2}:00\s+([\d.]+)c\/kWh/i,
             "kWh",
           ],
           [
             "Night usage",
-            /Night Every day\s+21:00\s*[–-]\s*07:00\s+([\d.]+)c\/kWh/i,
+            /Night Every day\s+\d{2}:00\s*[–-]\s*\d{2}:00\s+([\d.]+)c\/kWh/i,
             "kWh",
           ],
         ],
@@ -390,12 +390,12 @@ export function capture(name, text, extra = {}) {
           ["Daily charge", /Daily charge\s+\$([\d.]+)\/day/i, "day"],
           [
             "Daytime usage",
-            /Daytime Every day\s+07:00\s*[–-]\s*21:00\s+([\d.]+)c\/kWh/i,
+            /Daytime Every day\s+\d{2}:00\s*[–-]\s*\d{2}:00\s+([\d.]+)c\/kWh/i,
             "kWh",
           ],
           [
             "Night usage",
-            /Night Every day\s+21:00\s*[–-]\s*07:00\s+([\d.]+)c\/kWh/i,
+            /Night Every day\s+\d{2}:00\s*[–-]\s*\d{2}:00\s+([\d.]+)c\/kWh/i,
             "kWh",
           ],
         ],

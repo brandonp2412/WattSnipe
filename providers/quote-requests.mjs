@@ -102,13 +102,13 @@ export async function runQuoteRequests({
         const result = await provider.adapter.submit(page, customer);
         state[provider.id] = {
           state: result.state,
-          at: new Date().toISOString(),
+          at: new Date(now).toISOString(),
         };
         results.push({ id: provider.id, outcome: result.state });
       } catch (e) {
         state[provider.id] = {
           state: "unconfirmed",
-          at: new Date().toISOString(),
+          at: new Date(now).toISOString(),
         };
         log(provider.id + ": " + e.message);
         results.push({ id: provider.id, outcome: "unconfirmed" });

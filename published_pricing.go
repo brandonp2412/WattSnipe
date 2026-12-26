@@ -153,6 +153,8 @@ type telnetPublicPlan struct {
 	AnytimeIncGST float64 `json:"anytime_nzd_per_kwh_inc_gst"`
 	DaytimeIncGST float64 `json:"daytime_nzd_per_kwh_inc_gst"`
 	NightIncGST   float64 `json:"night_nzd_per_kwh_inc_gst"`
+	DaytimeStart  int     `json:"daytime_start_hour"`
+	DaytimeEnd    int     `json:"daytime_end_hour"`
 }
 
 func telnetPublicPlans(root, network string) ([]telnetPublicPlan, error) {
@@ -185,7 +187,7 @@ func telnetPublicPlans(root, network string) ([]telnetPublicPlan, error) {
 				return nil, nil
 			}
 		} else if p.Mode == "time_of_use" {
-			if !validMarketAmount(p.DaytimeIncGST) || !validMarketAmount(p.NightIncGST) {
+			if !validMarketAmount(p.DaytimeIncGST) || !validMarketAmount(p.NightIncGST) || p.DaytimeStart < 0 || p.DaytimeEnd > 24 || p.DaytimeStart >= p.DaytimeEnd {
 				return nil, nil
 			}
 		} else {
@@ -228,7 +230,7 @@ func telnetMonthlyCosts(root, network string, months []observedMonth, observedKW
 			} else {
 				rate = func(at time.Time) (float64, error) {
 					t := at.In(nz)
-					if t.Hour() >= 7 && t.Hour() < 21 {
+					if t.Hour() >= p.DaytimeStart && t.Hour() < p.DaytimeEnd {
 						return p.DaytimeIncGST, nil
 					}
 					return p.NightIncGST, nil
@@ -248,7 +250,7 @@ func telnetMonthlyCosts(root, network string, months []observedMonth, observedKW
 		basis := "Published GST-inclusive Auckland/Vector example rates applied to actual half-hour consumption; user class selected from measured usage converted to an annual figure"
 		note := "Telnet's public page says exact prices depend on address and labels these as Auckland/Vector examples, not an exact ICP quote; no tariff effective date is displayed. Terms allow regulatory, network and meter-owner pass-throughs and the public page does not quantify any additional amount, so none is assumed zero or added."
 		if p.Mode == "time_of_use" {
-			basis += "; day rates from 07:00 to 21:00 and night rates from 21:00 to 07:00 apply every day"
+			basis += fmt.Sprintf("; day rates from %02d:00 to %02d:00 and night rates from %02d:00 to %02d:00 apply every day", p.DaytimeStart, p.DaytimeEnd, p.DaytimeEnd, p.DaytimeStart)
 			note += " The page claims cheaper weekend use but publishes no distinct weekend rate; the displayed day/night rates apply every day, so no extra weekend discount is inferred. This plan also requires a smart meter."
 		}
 		costs = append(costs, publishedCost{Retailer: "Telnet Energy", Name: name, Source: p.Source, Monthly: total / float64(count), Basis: basis, Note: note, Unconditional: false})

@@ -73,9 +73,9 @@ test("PowerHub incomplete fee schedule fails closed", () => {
 test("Telnet records first-party Auckland/Vector regional rates separately from exact ICP qualification", () => {
   const cards = [
     "STANDARD USER Everyday Anytime Daily charge $2.66/day Anytime usage 23.2c/kWh",
-    "STANDARD USER Time of Use Saver Daily charge $2.95/day Daytime Every day 07:00–21:00 27.3c/kWh Night Every day 21:00–07:00 13.3c/kWh",
+    "STANDARD USER Time of Use Saver Daily charge $2.95/day Daytime Every day 07:00–22:00 27.3c/kWh Night Every day 22:00–07:00 13.3c/kWh",
     "LOW USER Everyday Anytime Daily charge $1.71/day Anytime usage 27.5c/kWh",
-    "LOW USER Time of Use Saver Daily charge $1.71/day Daytime Every day 07:00–21:00 32.9c/kWh Night Every day 21:00–07:00 16.4c/kWh",
+    "LOW USER Time of Use Saver Daily charge $1.71/day Daytime Every day 07:00–22:00 32.9c/kWh Night Every day 22:00–07:00 16.4c/kWh",
   ];
   const page =
     "Example prices for Auckland (Vector network), before GST. Prices shown are before GST. " +
