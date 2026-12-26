@@ -54,18 +54,17 @@ func newRetailer(name string) *RawRetailer {
 	return &RawRetailer{Name: name, Types: map[string]TariffType{}, Regions: map[string]*TariffRegion{}, Schedules: map[string]RawSchedule{}, Attributes: map[string]RawAttribute{}}
 }
 
+// readTariffs allows faults that retailers' own files contain and that cannot
+// change a price: Ecotricity's spreadsheet-style times, dates and months, which
+// have one reading, and two faults in Mercury's file, register lists where a
+// known content code has no hours and "fixed" charges priced per kWh (never
+// used as rates). Anything else rejects the file.
 func readTariffs(data []byte) ([]*RawRetailer, error) {
-	if len(eiep.Check(data).Findings) > 0 {
-		return nil, errors.New("invalid EIEP file")
-	}
-	return parseTariffs(data)
-}
-
-// The public catalogue also allows two faults in Mercury's file: register lists
-// where a known content code has no hours, and "fixed" charges priced per kWh
-// (the builder skips those). Anything else rejects the file.
-func readPublicTariffs(data []byte) ([]*RawRetailer, error) {
 	findings := eiep.Check(data).Findings
+	if repaired := repairTariffs(data, findings); repaired != nil {
+		data = repaired
+		findings = eiep.Check(data).Findings
+	}
 	for _, finding := range findings {
 		if finding.Code != "bad_rcc_poa" && finding.Code != "fixed_energy" {
 			return nil, errors.New("invalid EIEP file")
@@ -85,6 +84,69 @@ func readPublicTariffs(data []byte) ([]*RawRetailer, error) {
 		}
 	}
 	return retailers, nil
+}
+
+// repairTariffs rewrites times such as 0:00 and 24:00:00, dates such as
+// 1/04/2026 and month numbers in the lines the validator rejected. It returns
+// nil when there is nothing it can rewrite.
+func repairTariffs(data []byte, findings []eiep.Finding) []byte {
+	if len(findings) == 0 || strings.HasPrefix(strings.TrimSpace(string(data)), "{") {
+		return nil
+	}
+	lines := strings.Split(string(data), "\n")
+	changed := false
+	for _, finding := range findings {
+		if finding.Line < 1 || finding.Line > len(lines) {
+			continue
+		}
+		fields := strings.Split(strings.TrimSuffix(lines[finding.Line-1], "\r"), ",")
+		if strings.Contains(lines[finding.Line-1], `"`) || len(fields) < 7 {
+			continue
+		}
+		switch {
+		case fields[0] == "SCHEDULE" && finding.Code == "bad_time":
+			fields[3], fields[4] = repairClock(fields[3]), repairClock(fields[4])
+		case fields[0] == "SCHEDULE" && finding.Code == "bad_code" && finding.Field == "Month":
+			fields[6] = repairMonths(fields[6])
+		case fields[0] == "PLAN" && finding.Code == "bad_date":
+			for i := 3; i <= 5; i++ {
+				if day, e := time.Parse("2/01/2006", fields[i]); e == nil {
+					fields[i] = day.Format("2006-01-02")
+				}
+			}
+		default:
+			continue
+		}
+		lines[finding.Line-1] = strings.Join(fields, ",")
+		changed = true
+	}
+	if !changed {
+		return nil
+	}
+	return []byte(strings.Join(lines, "\n"))
+}
+
+func repairClock(s string) string {
+	s = strings.TrimSpace(s)
+	if strings.Count(s, ":") == 2 {
+		s = strings.TrimSuffix(s, ":00")
+	}
+	if strings.Index(s, ":") == 1 {
+		s = "0" + s
+	}
+	return s
+}
+
+func repairMonths(s string) string {
+	months := strings.Fields(s)
+	for i, number := range months {
+		n, e := strconv.Atoi(number)
+		if e != nil || n < 1 || n > 12 {
+			return s
+		}
+		months[i] = strings.ToUpper(time.Month(n).String()[:3])
+	}
+	return strings.Join(months, " ")
 }
 
 func parseTariffs(data []byte) ([]*RawRetailer, error) {

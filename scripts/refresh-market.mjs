@@ -68,7 +68,15 @@ try {
   ) {
     throw Error("Expected user-owned annual Billy result URL");
   }
-  billy = { url, prior };
+  if (prior.CurrentRetailer === household.CurrentRetailer) {
+    billy = { url, prior };
+  } else {
+    console.log(
+      "Billy cross-validation skipped: the saved comparison is for " +
+        prior.CurrentRetailer +
+        ", not the current retailer",
+    );
+  }
 } catch (e) {
   console.error(
     "Billy cross-validation is unavailable. Independent adapters will still run. Details: " +

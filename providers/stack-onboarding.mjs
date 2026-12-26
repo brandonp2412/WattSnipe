@@ -127,7 +127,9 @@ export const stackOnboarding = Object.freeze({
     await confirm.click({ trial: true });
     const shown = await page.locator("body").innerText();
     if (!shown.includes("ICP " + customer.icp.toUpperCase())) {
-      throw Error("Stack found a different connection");
+      throw Error(
+        "Stack's address lookup does not list this household's connection; it needs a bill upload",
+      );
     }
     await confirm.click();
 

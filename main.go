@@ -327,7 +327,15 @@ func importEIEP(db *sql.DB, icp, path string) error {
 		return e
 	}
 	r := eiep.Check(data)
-	if len(r.Findings) > 0 {
+	var tariffs []*RawRetailer
+	if strings.HasPrefix(r.Format, "EIEP14A") {
+		tariffs, e = readTariffs(data)
+	}
+	if len(r.Findings) > 0 && (tariffs == nil || e != nil) {
+		if twin := validTwin(path, data); twin != "" {
+			fmt.Printf("Skipped: the same email has a valid copy, %s.\n", twin)
+			return nil
+		}
 		j, _ := json.MarshalIndent(r.Findings, "", "  ")
 		return fmt.Errorf("EIEP validation failed: %s", j)
 	}
@@ -344,14 +352,59 @@ func importEIEP(db *sql.DB, icp, path string) error {
 		}
 		fmt.Printf("Imported %d half-hour consumption records.\n", len(rows))
 	}
+	plans := len(r.Plans())
+	if tariffs != nil {
+		plans = 0
+		for _, rt := range tariffs {
+			plans += len(rt.Plans)
+		}
+	}
 	p, _ := json.Marshal(r.Plans())
 	h := fmt.Sprintf("%x", sha256.Sum256(data))
 	_, e = db.Exec("INSERT OR IGNORE INTO tariff_files VALUES(?,?,?,?,?)", h, r.Format, data, time.Now().Format(time.RFC3339), string(p))
 	if e != nil {
 		return e
 	}
-	fmt.Printf("Validated and archived %s; %d plans, %d warnings. Convert applicable rates to catalogue before ranking.\n", r.Format, len(r.Plans()), len(r.Warnings))
+	fmt.Printf("Validated and archived %s; %d plans, %d warnings. Convert applicable rates to catalogue before ranking.\n", r.Format, plans, len(r.Findings)+len(r.Warnings))
 	return nil
+}
+
+// validTwin finds a readable copy of a tariff file from the same retailer in
+// the same email. Nova sends its catalogue as both CSV and JSON.
+func validTwin(path string, data []byte) string {
+	message := func(p string) string {
+		var sidecar struct {
+			MessageID string `json:"message_id"`
+		}
+		b, e := os.ReadFile(strings.TrimSuffix(p, ".eiep") + ".json")
+		if e != nil || json.Unmarshal(b, &sidecar) != nil {
+			return ""
+		}
+		return sidecar.MessageID
+	}
+	id := message(path)
+	header, e := catalogueHeader(data)
+	if id == "" || e != nil {
+		return ""
+	}
+	files, _ := filepath.Glob(filepath.Join(filepath.Dir(path), "*.eiep"))
+	for _, other := range files {
+		if other == path || message(other) != id {
+			continue
+		}
+		b, e := os.ReadFile(other)
+		if e != nil {
+			continue
+		}
+		twin, e := catalogueHeader(b)
+		if e != nil || twin.Owner != header.Owner {
+			continue
+		}
+		if _, e = readTariffs(b); e == nil {
+			return filepath.Base(other)
+		}
+	}
+	return ""
 }
 
 func report(db *sql.DB, root string, household Household, w io.Writer) error {

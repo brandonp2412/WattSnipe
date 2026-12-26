@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -180,5 +182,49 @@ func TestPublishedMonetaryAttributes(t *testing.T) {
 	rt.Attributes["join"] = RawAttribute{Code: "SIGNON_FEE", Number: "50", Text: "%"}
 	if len(candidate(rt, p, r, "2026-12-02").Issues) == 0 {
 		t.Fatal("ambiguous charge counted")
+	}
+}
+
+func TestReadTariffsRepairsSpreadsheetFormats(t *testing.T) {
+	file := strings.Replace(string(fixtureTariff()), "2026-01-01", "1/04/2026", 1)
+	file = strings.Replace(file, "TARIFFREGION,TR_A,", "SCHEDULE,S_AM,1,0:00,12:00,WD,1 2 12\nSCHEDULE,S_PM,1,12:00,24:00:00,WD,ANY\nTARIFFREGION,TR_A,", 1)
+	file = strings.Replace(file, ",10,E,I", ",12,E,I", 1)
+	rs, e := readTariffs([]byte(file))
+	if e != nil {
+		t.Fatal(e)
+	}
+	am, pm := rs[0].Schedules["S_AM"], rs[0].Schedules["S_PM"]
+	if am.Start != "00:00" || am.Months != "JAN FEB DEC" || pm.End != "24:00" || rs[0].Plans[0].Start != "2026-04-01" {
+		t.Fatal(am, pm, rs[0].Plans[0].Start)
+	}
+	for _, bad := range [][2]string{{"0:00", "9:75"}, {"1 2 12", "1 13"}, {"1/04/2026", "31/02/2026"}} {
+		if _, e := readTariffs([]byte(strings.Replace(file, bad[0], bad[1], 1))); e == nil {
+			t.Fatal("accepted", bad[1])
+		}
+	}
+}
+
+func TestValidTwinNeedsSameEmailAndRetailer(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name, id string, data []byte) string {
+		path := filepath.Join(dir, name+".eiep")
+		if e := os.WriteFile(path, data, 0600); e != nil {
+			t.Fatal(e)
+		}
+		if e := os.WriteFile(filepath.Join(dir, name+".json"), []byte(`{"message_id":"`+id+`"}`), 0600); e != nil {
+			t.Fatal(e)
+		}
+		return path
+	}
+	broken := []byte(strings.Replace(string(fixtureTariff()), "TT_any,0.2,", "TT_any,0.2", 1))
+	path := write("broken", "a", broken)
+	write("other-email", "b", fixtureTariff())
+	write("other-retailer", "a", []byte(strings.ReplaceAll(string(fixtureTariff()), "ASRL", "TODD")))
+	if twin := validTwin(path, broken); twin != "" {
+		t.Fatal(twin)
+	}
+	write("good", "a", fixtureTariff())
+	if twin := validTwin(path, broken); twin != "good.eiep" {
+		t.Fatal(twin)
 	}
 }

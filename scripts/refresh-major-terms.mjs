@@ -2,9 +2,22 @@ import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { writeFile, rename } from "node:fs/promises";
-import { sources, parseTerms } from "../providers/major-terms.mjs";
+import { pageText, sources, parseTerms } from "../providers/major-terms.mjs";
 
 const require = createRequire(import.meta.url);
+
+// Contact challenges headless browsers but serves the same public page to a
+// client that says what it is.
+async function publicText(url) {
+  const response = await fetch(url, {
+    headers: { "User-Agent": "WattSnipe/1.0 (electricity price checker)" },
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!response.ok || new URL(response.url).origin !== new URL(url).origin) {
+    throw Error("Unexpected public page response: " + response.status);
+  }
+  return pageText(await response.text());
+}
 
 let chromium;
 
@@ -67,6 +80,10 @@ try {
 
   for (const [name, url] of Object.entries(sources)) {
     try {
+      if (name.startsWith("Contact ")) {
+        offers.push(parseTerms(name, await publicText(url)));
+        continue;
+      }
       const response = await page.goto(url, {
         waitUntil: "domcontentloaded",
         timeout: 10000,

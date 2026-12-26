@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseTerms, usageMultiplier } from "./major-terms.mjs";
+import { pageText, parseTerms, usageMultiplier } from "./major-terms.mjs";
 
 const bundle =
   "Add broadband to your electricity plan and get $25 off your power bill every month for a year ($300 total). Add mobile as well and get another $25 off your power bill every month for a year (that's a total of $600 in credits).";
@@ -55,4 +55,13 @@ test("Octopus dedicated plan wording preserves the free lunch schedule", () => {
   assert.equal(usageMultiplier(offer.rules[0], 0, 660), 0);
   assert.equal(usageMultiplier(offer.rules[0], 6, 839), 0);
   assert.equal(usageMultiplier(offer.rules[0], 6, 840), 1);
+});
+
+test("page text drops markup and scripts but keeps offer wording", () => {
+  assert.match(
+    pageText(
+      "<script>Free power from 1am-2am</script><h2>Free&nbsp;power</h2><p>from 9pm&ndash;midnight</p>",
+    ).replace(/\s+/g, " "),
+    /^ Free power from 9pm–midnight $/,
+  );
 });

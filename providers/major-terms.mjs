@@ -68,6 +68,15 @@ const times = "(\\d{1,2}(?::\\d{2})?[ap]m|midnight)";
 
 const span = times + "\\s*(?:[-–—]|to)\\s*" + times;
 
+export const pageText = (html) =>
+  html
+    .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&(?:rsquo|#8217|#39|#x27);/gi, "'")
+    .replace(/&(?:ndash|#8211|#x2013);/gi, "–")
+    .replace(/&amp;/gi, "&");
+
 export function parseTerms(name, body) {
   const t = norm(body),
     rules = [],

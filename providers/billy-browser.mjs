@@ -350,12 +350,13 @@ export function billyRatesSnapshot(capture, now) {
 // Upload a bill PDF to Billy, read the annual plan cards and their breakdowns.
 export async function captureBillyFromBill(page, pdfPath) {
   await page.goto("https://billy.govt.nz/start", {
-    waitUntil: "networkidle",
+    // Billy's trackers keep the network busy, so wait for the button instead.
+    waitUntil: "domcontentloaded",
     timeout: 30000,
   });
   await page
     .getByRole("button", { name: /Upload a recent power bill/ })
-    .click({ timeout: 10000 });
+    .click({ timeout: 25000 });
   await page.locator("input[type=file]").first().setInputFiles(pdfPath);
   await page.waitForTimeout(1500);
   await page.getByRole("button", { name: "Upload", exact: true }).click();

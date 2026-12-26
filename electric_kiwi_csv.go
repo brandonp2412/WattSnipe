@@ -149,6 +149,6 @@ func readTariffRevision(data []byte) (catalogueRevision, error) {
 	if e != nil {
 		return r, e
 	}
-	r.Retailers, e = readPublicTariffs(data)
+	r.Retailers, e = readTariffs(data)
 	return r, e
 }
