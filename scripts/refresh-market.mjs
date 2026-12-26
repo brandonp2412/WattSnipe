@@ -24,6 +24,7 @@ import { join } from "node:path";
 import { access, readFile, writeFile, rename } from "node:fs/promises";
 import {
   billyRatesSnapshot,
+  bootstrapBillyComparison,
   captureBillyFromBill,
   captureCards,
   captureDetails,
@@ -57,9 +58,13 @@ const household = await read("household.json");
 
 let billy;
 
+let priorComparison = null;
+
+let comparisonRefreshed = false;
+
 try {
-  const config = await read("billy-discovery/config.json"),
-    prior = await read("market-comparison.json");
+  const config = await read("billy-discovery/config.json");
+  priorComparison = await read("market-comparison.json");
   const url = new URL(config.resultsURL);
   if (
     url.origin !== "https://billy.govt.nz" ||
@@ -68,12 +73,12 @@ try {
   ) {
     throw Error("Expected user-owned annual Billy result URL");
   }
-  if (prior.CurrentRetailer === household.CurrentRetailer) {
-    billy = { url, prior };
+  if (priorComparison.CurrentRetailer === household.CurrentRetailer) {
+    billy = { url, prior: priorComparison };
   } else {
     console.log(
       "Billy cross-validation skipped: the saved comparison is for " +
-        prior.CurrentRetailer +
+        priorComparison.CurrentRetailer +
         ", not the current retailer",
     );
   }
@@ -165,6 +170,7 @@ try {
       await captureDetails(page, capture.plans);
       const next = importBilly(capture, billy.prior, household, now);
       await atomic("market-comparison.json", next);
+      comparisonRefreshed = true;
       console.log(
         "Billy cross-validation: " +
           next.Plans.length +
@@ -188,10 +194,8 @@ try {
     const bill = new URL("../data/billy-recent-bill.pdf", import.meta.url)
       .pathname;
     await access(bill);
-    const snapshot = billyRatesSnapshot(
-      await captureBillyFromBill(page, bill),
-      now,
-    );
+    const capture = await captureBillyFromBill(page, bill);
+    const snapshot = billyRatesSnapshot(capture, now);
     if (snapshot.ICP !== household.ICP) {
       throw Error("Billy read a different ICP from the bill");
     }
@@ -203,6 +207,36 @@ try {
         new Set(snapshot.Plans.map((p) => p.Retailer)).size +
         " retailers",
     );
+    // Billy's saved comparison links expire. Keep the fresh one the bill
+    // upload just produced so cross-validation recovers on its own.
+    const fresh = new URL(page.url());
+    if (
+      fresh.origin === "https://billy.govt.nz" &&
+      /^\/compare\/[^/]+\/plans\/[^/]+$/.test(fresh.pathname) &&
+      fresh.searchParams.get("interval") === "annually"
+    ) {
+      await atomic("billy-discovery/config.json", { resultsURL: fresh.href });
+      console.log("Billy cross-validation URL refreshed");
+    }
+    if (!comparisonRefreshed) {
+      // Cross-validation could not run (expired link, changed retailer or a
+      // failed refresh), so rebuild the saved comparison from this capture.
+      const next = bootstrapBillyComparison(
+        capture,
+        priorComparison,
+        household,
+        now,
+      );
+      await atomic("market-comparison.json", next);
+      console.log(
+        "Billy comparison rebuilt from the bill: " +
+          next.Plans.length +
+          " plans, baseline " +
+          next.CurrentRetailer +
+          " " +
+          next.CurrentPlan,
+      );
+    }
   } catch (e) {
     console.error(
       "Billy rates unavailable; keeping the previous snapshot: " +

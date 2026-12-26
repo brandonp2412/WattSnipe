@@ -291,6 +291,41 @@ export function importBilly(capture, prior, household, now) {
   };
 }
 
+// Rebuild the saved comparison from a fresh bill capture when cross-validation
+// cannot run: the saved link expired, or the retailer changed since it was
+// saved. The bill names the household's exact ICP and usage, and Billy lists
+// every retailer's plans for it, so the current plan becomes the new baseline.
+export function bootstrapBillyComparison(capture, prior, household, now) {
+  const bill = parseOverview(capture.overview);
+  if (bill.ICP !== household.ICP) {
+    throw Error("Billy read a different ICP from the bill");
+  }
+  const mine = capture.plans.find(
+    (c) => c.retailer === household.CurrentRetailer,
+  );
+  if (!mine) {
+    throw Error(
+      "Billy does not list the current retailer " + household.CurrentRetailer,
+    );
+  }
+  return importBilly(
+    capture,
+    {
+      ...bill,
+      CurrentRetailer: household.CurrentRetailer,
+      CurrentPlan: mine.name,
+      ForecastKWh: bill.BillKWh,
+      // Keep the old plans only when they describe the same connection, so
+      // sign-up links and carried promotions survive the rebuild.
+      Plans: prior?.ICP === household.ICP ? prior.Plans : [],
+      PublicRate: null,
+      Source: "https://billy.govt.nz/",
+    },
+    household,
+    now,
+  );
+}
+
 // Sign-up credits Billy's own card text states. Credits that need a bundle or
 // a term other than the plan's own are not counted here.
 export function billyIntroCredit(text) {

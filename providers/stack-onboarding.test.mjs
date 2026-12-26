@@ -41,6 +41,7 @@ test("only lookups are allowed while preparing, and receipts stay modest", () =>
   const allowed = (path) => stackOnboarding.lookups.test(path);
   assert.ok(allowed("/rest/v1/rpc/search_addresses"));
   assert.ok(allowed("/api/quote/registry"));
+  assert.ok(allowed("/api/quote/invoice-connection"));
   for (const path of [
     "/rest/v1/rpc/submit_quote_request",
     "/rest/v1/rpc/submit_direct_application",

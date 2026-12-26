@@ -35,14 +35,21 @@ if [[ -n "${WATTSNIPE_REFRESH_BRAVE:-}" ]]; then
     --remote-debugging-address=127.0.0.1 --remote-debugging-port=0 \
     --user-data-dir="$browser_profile" about:blank > reports/refresh-browser.log 2>&1 &
   browser_pid=$!
+  # This Brave build announces its port on the log instead of writing
+  # DevToolsActivePort, so read whichever appears first.
+  port=
   for ((attempt=0; attempt<50; attempt++)); do
-    if [[ -s "$browser_profile/DevToolsActivePort" ]]; then break; fi
+    if [[ -s "$browser_profile/DevToolsActivePort" ]]; then
+      read -r port < "$browser_profile/DevToolsActivePort" || port=
+      break
+    fi
+    port=$(grep -oE 'DevTools listening on ws://127\.0\.0\.1:[0-9]+' \
+      reports/refresh-browser.log 2>/dev/null | tail -1 | grep -oE '[0-9]+$') || port=
+    if [[ -n "$port" ]]; then break; fi
     if ! kill -0 "$browser_pid" 2>/dev/null; then break; fi
     sleep .2
   done
-  if [[ -s "$browser_profile/DevToolsActivePort" ]] &&
-      read -r port < "$browser_profile/DevToolsActivePort" &&
-      [[ "$port" =~ ^[0-9]+$ ]]; then
+  if [[ "$port" =~ ^[0-9]+$ ]]; then
     public_cdp="http://127.0.0.1:$port"
   else
     echo 'Scheduled Brave startup failed; see reports/refresh-browser.log' >&2
@@ -56,7 +63,7 @@ if ! ./bin/wattsnipe incoming > reports/incoming-files.txt; then
 fi
 # Quote-by-request retailers get one request per household, then their emailed
 # offers are archived by the mailbox scan above on the next run.
-timeout 300 node quote-requests.mjs || echo 'Quote requests incomplete; see the output above' >&2
+timeout 420 node quote-requests.mjs || echo 'Quote requests incomplete; see the output above' >&2
 scripts/publish-replies.sh || echo 'Publishing emailed tariffs failed; the public data is unchanged' >&2
 shopt -s nullglob
 for file in data/incoming/*.eiep; do

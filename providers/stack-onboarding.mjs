@@ -1,11 +1,21 @@
 // Stack Energy (C+nergy) has no direct sign-up. This asks for a quote; Stack
 // emails an offer, and a person accepts it from that email.
+import { access } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 
 const url = "https://app.cnergy.co.nz/quote";
 
-// POST calls the form makes only to look things up.
+// The household's most recent bill names its exact ICP. Stack's address
+// registry only knows buildings, so for a flat the bill upload is the only
+// lookup that returns the right connection.
+const defaultBill = fileURLToPath(
+  new URL("../data/billy-recent-bill.pdf", import.meta.url),
+);
+
+// POST calls the form makes only to look things up. invoice-connection reads
+// the ICP off an uploaded bill without submitting anything.
 const lookups =
-  /\/rest\/v1\/rpc\/(search_addresses|search_street_numbers)$|\/api\/quote\/registry$/;
+  /\/rest\/v1\/rpc\/(search_addresses|search_street_numbers)$|\/api\/quote\/(registry|invoice-connection)$/;
 
 const hotWaterChoices = [
   "Electric cylinder",
@@ -91,35 +101,98 @@ export const stackOnboarding = Object.freeze({
       throw Error("Signup unavailable or redirected");
     }
 
-    await page
-      .getByPlaceholder("e.g. 12 Queen Street")
-      .pressSequentially(customer.street, { delay: 80 });
-    const literal = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    await button(
-      page,
-      new RegExp(
-        "^" + literal(customer.street) + "\\s+" + literal(customer.suburb),
-        "i",
-      ),
-    ).click();
-    await page
-      .getByPlaceholder("Number")
-      .pressSequentially(customer.streetNumber, { delay: 120 });
-    await button(
-      page,
-      new RegExp(
-        "^" +
-          literal(customer.streetNumber) +
-          "\\s+" +
-          literal(customer.street) +
-          "$",
-        "i",
-      ),
-    ).click();
-    if (customer.unit) {
-      await page.getByPlaceholder("e.g. D4").fill(customer.unit);
+    const bill = customer.billPath || defaultBill;
+    let hasBill = false;
+    try {
+      await access(bill);
+      hasBill = true;
+    } catch {}
+
+    if (hasBill) {
+      // Upload the bill; Stack reads the exact ICP off it. The file input is
+      // hidden behind a drop zone, so set it through CDP.
+      const cdp = await page.context().newCDPSession(page);
+      try {
+        await cdp.send("DOM.enable");
+        // Analysis is synchronous server-side and can take a minute; the app
+        // aborts an in-flight analysis when the file input changes again, so
+        // set the file once and wait for the response before retrying. A file
+        // set before React attaches its listener is silently ignored, hence
+        // the fresh query and the single retry.
+        await page.waitForSelector("input[type=file]", {
+          state: "attached",
+          timeout: 15000,
+        });
+        let uploaded = false;
+        for (let attempt = 0; attempt < 2 && !uploaded; attempt++) {
+          const landed = page
+            .waitForResponse(
+              (r) => r.url().includes("/api/quote/invoice-connection"),
+              { timeout: 100000 },
+            )
+            .then((r) => r.ok())
+            .catch(() => false);
+          const freshDoc = await cdp.send("DOM.getDocument", {
+            depth: -1,
+            pierce: true,
+          });
+          const fresh = await cdp.send("DOM.querySelector", {
+            nodeId: freshDoc.root.nodeId,
+            selector: "input[type=file]",
+          });
+          if (!fresh.nodeId) {
+            throw Error("Stack's bill upload field disappeared");
+          }
+          await cdp.send("DOM.setFileInputFiles", {
+            nodeId: fresh.nodeId,
+            files: [bill],
+          });
+          uploaded = await landed;
+        }
+        if (!uploaded) {
+          throw Error("Stack did not accept the uploaded bill");
+        }
+      } finally {
+        await cdp.detach().catch(() => {});
+      }
+      // Invoice analysis is server-side and its latency varies widely; the
+      // runner allows five minutes in total.
+      await page.waitForFunction(
+        () => document.body.innerText.includes("Is this your supply address?"),
+        undefined,
+        { timeout: 180000 },
+      );
+    } else {
+      await page
+        .getByPlaceholder("e.g. 12 Queen Street")
+        .pressSequentially(customer.street, { delay: 80 });
+      const literal = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      await button(
+        page,
+        new RegExp(
+          "^" + literal(customer.street) + "\\s+" + literal(customer.suburb),
+          "i",
+        ),
+      ).click();
+      await page
+        .getByPlaceholder("Number")
+        .pressSequentially(customer.streetNumber, { delay: 120 });
+      await button(
+        page,
+        new RegExp(
+          "^" +
+            literal(customer.streetNumber) +
+            "\\s+" +
+            literal(customer.street) +
+            "$",
+          "i",
+        ),
+      ).click();
+      if (customer.unit) {
+        await page.getByPlaceholder("e.g. D4").fill(customer.unit);
+      }
+      await next(page);
     }
-    await next(page);
 
     // Stack looks the connection up. Anything but the configured ICP stops here.
     const confirm = button(page, "This is my address");
@@ -128,7 +201,9 @@ export const stackOnboarding = Object.freeze({
     const shown = await page.locator("body").innerText();
     if (!shown.includes("ICP " + customer.icp.toUpperCase())) {
       throw Error(
-        "Stack's address lookup does not list this household's connection; it needs a bill upload",
+        "Stack found a different connection than " +
+          customer.icp.toUpperCase() +
+          "; check the bill it read",
       );
     }
     await confirm.click();
@@ -143,7 +218,11 @@ export const stackOnboarding = Object.freeze({
         .pressSequentially(customer.currentRetailer);
       await next(page);
     }
-    await button(page, "I do not have a bill").click();
+    // Uploading a bill answers the bill question beforehand; only the address
+    // flow is asked it.
+    if (await button(page, "I do not have a bill").count()) {
+      await button(page, "I do not have a bill").click();
+    }
     await button(page, "Residential").click();
 
     const selects = page.locator("select:visible");
