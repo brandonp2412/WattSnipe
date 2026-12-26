@@ -1329,7 +1329,7 @@ export function parsePulseSeptemberRateNotice(sourceText) {
     .replace(/\s+/g, " ")
     .trim();
   if (
-    !/From 1 September 2026,?\s*you(?:'|’)ll be able to view your new rates by visiting pulseenergy\.co\.nz\/price-info and entering your Account Number/i.test(
+    !/From 1 September 2026,?\s*you(?:'|’)ll be able to view your new rates by visiting pulseenergy\s*\.co\.nz\/price-info and entering your Account Number/i.test(
       text,
     )
   ) {

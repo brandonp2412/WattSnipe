@@ -459,6 +459,10 @@ test("Pulse September rate notice preserves the account-number route without inv
   const text =
     "From 1 September 2026, you'll be able to view your new rates by visiting pulseenergy.co.nz/price-info and entering your Account Number.";
   const r = parsePulseSeptemberRateNotice(text);
+  assert.deepEqual(
+    parsePulseSeptemberRateNotice(text.replace("energy.co", "energy .co")),
+    r,
+  );
   assert.equal(r.rates_viewable_from, "2026-09-01");
   assert.equal(r.requires_existing_account_number, true);
   assert.equal(r.numeric_rates_in_notice, false);
