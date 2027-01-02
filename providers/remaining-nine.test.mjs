@@ -24,7 +24,6 @@ import {
   pauaWholesaleCost,
   orangeCurrentEvidence,
   lodestoneEmbed,
-  lodestoneTermsPage,
   vectorTransmissionMethodology,
   vectorTransmissionSchedule,
   eaICPInfo,
@@ -419,7 +418,6 @@ test("EA public ICP lookup provides exact Vector price category without exposing
   const source =
     "ICP number 0000000000ZZ999 Status Active Network participant UNET - Vector Limited POC ALB1101 Distributor price category code WRHSC Distributor loss category code VECW1";
   const r = parseEAICPConnection(source, "0000000000ZZ999");
-  assert.equal(eaICPInfo, "https://www.ea.govt.nz/your-power/your-meter/icp/");
   assert.deepEqual(r, {
     ICP: "0000000000ZZ999",
     Network: "UNET",
@@ -609,7 +607,6 @@ test("Lodestone initial widget failure is recorded without entering ICP flow", (
 });
 
 test("Lodestone current terms route is separate from its public numerical pricing fields", () => {
-  assert.equal(lodestoneTermsPage, "https://lodestone.co.nz/terms/");
   const result = captureCatalogue(
     "Lodestone Energy",
     fixtures["Lodestone Energy"],

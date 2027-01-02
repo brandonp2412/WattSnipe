@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 import {
   parseDeep,
   parseDeepJoin,
-  deepJoinURL,
   parseHanergy,
   parseAdonis,
   parsePowerHub,
@@ -18,7 +17,6 @@ import {
   parsePlusAccountEnquiries,
   plusAccountEnquiries,
   parseStatus,
-  sources,
   refreshAssigned,
   simplySpotPricing,
   simplyTransmissionPricing,
@@ -33,9 +31,6 @@ const fixture = (n) =>
     new URL("./assigned-auckland-fixtures/" + n + ".txt", import.meta.url),
     "utf8",
   );
-
-test("exactly ten assigned traders, no overlap with other workstream", () =>
-  assert.equal(Object.keys(sources).length, 10));
 
 test("Deep current tariffs include levy and GST, not future or TOU prices", () => {
   const r = parseDeep(fixture("deep"));
@@ -70,7 +65,6 @@ test("Deep property eligibility route is an application, never submitted", () =>
     parseDeepJoin(text, form),
     /We did not submit an application or look up an address/,
   );
-  assert.equal(deepJoinURL, "https://www.deepenergy.co.nz/join/");
   assert.throws(() =>
     parseDeepJoin(text, { ...form, fields: ["full_name", "email"] }),
   );

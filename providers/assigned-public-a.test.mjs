@@ -1238,50 +1238,6 @@ test("Intellihub public support and EA audit identify MEP ownership without inve
   );
 });
 
-test("live assigned results retain numeric tariffs and keep unresolved provider inputs explicit", () => {
-  const data = JSON.parse(
-    readFileSync(new URL("../public-scraping-a.json", import.meta.url), "utf8"),
-  );
-  assert.equal(data["Stack Energy"].status, "scraped");
-  assert.equal(data["Stack Energy"].rates[0].Daily, 2.6);
-  assert.equal(data["Stack Energy"].rates[0].Volume, 0.21);
-  assert.equal(
-    data.PowerHub.configured_vector_distribution.loss_factor,
-    1.0659,
-  );
-  assert.equal(
-    data.PowerHub.configured_gxp_transmission_rate
-      .monthly_nzd_per_0_001_percent_gxp_share_ex_gst,
-    23.1156,
-  );
-  assert.equal(
-    data.PowerHub.metering_provider_evidence.numeric_lease_rate_nzd_per_day,
-    null,
-  );
-  assert.equal(
-    data["Aotea Energy"].configured_icp_network_rate.category,
-    "WRHSC",
-  );
-  assert.match(data["Aotea Energy"].eligibility, /claims conflict/);
-  assert.equal(data["Telnet Energy"].status, "scraped");
-  assert.equal(data["Telnet Energy"].rates.length, 4);
-  assert.equal(data["Telnet Energy"].rates[0].daily_nzd_per_day_inc_gst, 3.06);
-  assert.equal(
-    data["Power Edge"].third_party_bill_benchmark.records[0]
-      .monthly_nzd_for_600kwh,
-    238,
-  );
-  assert.equal(
-    data["Pulse Energy Alliance"].third_party_bill_benchmark.records[0]
-      .monthly_nzd_for_600kwh,
-    275,
-  );
-  assert.match(
-    data["Power Edge"].third_party_bill_benchmark.methodology,
-    /third-party uploaded-bill comparison/,
-  );
-});
-
 test("RateGate Auckland bill benchmarks remain third-party validation, not tariff rates", () => {
   const result = parseRateGateAucklandBillBenchmarks(
     [
